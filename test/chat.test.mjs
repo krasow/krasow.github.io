@@ -15,8 +15,8 @@ const FALLBACK = 'fallback';
 const knowledgeUrl = new URL('../_site/terminal/data/chat.json', import.meta.url);
 const chatUrl = new URL('../terminal/js/apps/chat.js', import.meta.url);
 
-const loadChat = () => {
-  const knowledge = fs.readFileSync(knowledgeUrl, 'utf8');
+const loadChat = (transform = (data) => data) => {
+  const knowledge = JSON.stringify(transform(JSON.parse(fs.readFileSync(knowledgeUrl, 'utf8'))));
   const window = { TerminalApp: { responseText: async (response) => response.text() } };
   const context = vm.createContext({
     window,
@@ -385,4 +385,24 @@ test('chat answers common questions with the right topic', async () => {
     if (actual !== topic) wrong.push(`"${question}": expected ${topic}, got ${actual}`);
   }
   assert.deepEqual(wrong, []);
+});
+
+// Topic files are picked up in whatever order the filesystem gives, so an
+// answer must never depend on its position: ties are broken by relevance.
+test('chat answers do not depend on the order of the knowledge base', async () => {
+  const { entries } = JSON.parse(fs.readFileSync(knowledgeUrl, 'utf8'));
+  const questions = [
+    ...new Set([
+      ...entries.flatMap((entry) => [...entry.keywords, ...(entry.phrases ?? [])]),
+      ...EXPECTED.map(([question]) => question),
+    ]),
+  ];
+  const forward = loadChat();
+  const reversed = loadChat((data) => ({ ...data, entries: [...data.entries].reverse() }));
+  const changed = [];
+  for (const question of questions) {
+    const [a, b] = [await forward(question), await reversed(question)];
+    if (a !== b) changed.push(`"${question}": ${a} vs ${b} when reversed`);
+  }
+  assert.deepEqual(changed, []);
 });

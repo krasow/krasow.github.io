@@ -18,7 +18,7 @@ export default ({ collections, publications }) => {
     {
       topic: 'performance results',
       keywords: ['performance', 'fast', 'faster', 'speed', 'speedup', 'benchmark', 'benchmarks', 'benchmarking', 'results', 'scaling', 'scales', 'efficiency', 'optimization', 'compare', 'compares', 'comparison', 'cupynumeric', 'gemm', 'flops', 'h200', 'dagger', 'jacc', 'complexity'],
-      phrases: ['performance engineering', 'scaled to', 'how many gpus'],
+      phrases: ['performance engineering', 'scaled to', 'how many gpus', 'how fast'],
       answer: "cuNumeric.jl results on 1–8 NVIDIA H200 GPUs (single node): across seven benchmarks (GEMM, Monte Carlo, Gray-Scott, HPC-CG, and NAS EP, FT, and MG), it achieves geometric-mean speedups of 5.8× over cuPyNumeric and 2.4× over Dagger.jl, and matches JACC.jl despite JACC.jl's lower-level API, with the lowest average cyclomatic complexity of the three. Unmodified Krylov.jl and OrdinaryDiffEq.jl solvers weak-scale on cuNumeric.jl arrays and approach CUDA.jl at larger problem sizes. Kernel fusion is key: it gives an order-of-magnitude speedup on Gray-Scott and 5.5× on Monte Carlo over unfused code.",
       links: [{ label: 'Benchmark results', url: 'https://julialegate.github.io/cuNumeric.jl/stable/benchmarks/results' }],
       readMore: { command: 'open /home/projects/cunumeric' },

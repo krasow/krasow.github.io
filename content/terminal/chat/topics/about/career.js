@@ -11,7 +11,7 @@ export default ({ site, collections, cv, skills, publications, talks, coauthors,
     {
       topic: 'programming background',
       keywords: ['programming', 'language', 'languages', 'skills', 'technical skills', 'technology', 'technologies', 'tools', 'compiler', 'compilers', 'cgra', 'cgras', 'fpga', 'fpgas', ...skillWords, 'software', 'engineer', 'developer', 'coding', 'code', 'systems programming'],
-      phrases: ['technical strengths', 'software engineering', 'favorite language'],
+      phrases: ['technical strengths', 'software engineering', 'favorite language', 'cuda experience', 'programming experience'],
       answer: `David's site lists these skills: ${skills.join(', ')}. Beyond GPUs, he has also worked with Processing-in-Memory (UPMEM PIM), CGRAs, and FPGAs.`,
       readMore: {
         prompt: 'Would you like to open his CV? (y/n)',
@@ -37,8 +37,8 @@ export default ({ site, collections, cv, skills, publications, talks, coauthors,
     },
     {
       topic: 'logistics',
-      keywords: ['relocate', 'relocation', 'relocating', 'move', 'remote', 'remotely', 'hybrid', 'onsite', 'visa', 'sponsorship', 'sponsor', 'citizen', 'citizenship', 'clearance', 'authorization', 'authorized', 'salary', 'compensation', 'pay', 'references', 'reference', 'gpa', 'grades', 'academia', 'industry', 'postdoc', 'independently', 'independent', 'approach', 'strengths and weaknesses', 'weakness', 'weaknesses'],
-      phrases: ['work authorization', 'security clearance', 'salary expectations', 'open to hybrid work', 'open to remote work', 'hybrid work', 'remote work', 'industry or academia', 'academia or industry', 'consider a postdoc', 'approach problems', 'work independently', 'problem solving'],
+      keywords: ['relocate', 'relocation', 'relocating', 'move', 'remote', 'remotely', 'hybrid', 'onsite', 'visa', 'sponsorship', 'sponsor', 'citizen', 'citizenship', 'clearance', 'authorization', 'authorized', 'salary', 'compensation', 'pay', 'references', 'reference', 'gpa', 'grades', 'academia', 'industry', 'postdoc', 'independently', 'independent', 'approach', 'weakness', 'weaknesses'],
+      phrases: ['work authorization', 'security clearance', 'salary expectations', 'open to hybrid work', 'open to remote work', 'hybrid work', 'remote work', 'industry or academia', 'academia or industry', 'consider a postdoc', 'approach problems', 'work independently', 'problem solving', 'strengths and weaknesses'],
       answer: `David's site doesn't cover that. He's happy to discuss it directly at ${site.email}.`,
       readMore: {
         prompt: 'Would you like to see his contact info? (y/n)',

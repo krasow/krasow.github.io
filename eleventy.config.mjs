@@ -38,6 +38,8 @@ export default function (eleventyConfig) {
 
   PASSTHROUGH.forEach((path) => eleventyConfig.addPassthroughCopy({ [path]: path }));
   eleventyConfig.addGlobalData('buildYear', new Date().getFullYear());
+  // chat.11ty.js imports these at build time, so Eleventy doesn't see them as dependencies.
+  eleventyConfig.addWatchTarget('content/terminal/chat/');
 
   // Dated filenames carry only what is known: 2026-slug.md, 2025-07-slug.md or
   // 2025-07-14-slug.md. Missing parts sort as the start of the year or month;

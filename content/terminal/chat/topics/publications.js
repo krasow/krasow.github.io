@@ -68,7 +68,7 @@ export default ({ site, publications, talks, posters, coauthors, paperLink }) =>
     },
     {
       topic: 'publications and papers',
-      keywords: ['publication', 'publications', 'paper', 'papers', 'published', 'writing', 'list', 'submitted', 'review', 'read', 'pdf', 'pdfs', 'bibtex', 'bib', 'cite'],
+      keywords: ['publication', 'publications', 'paper', 'papers', 'published', 'list', 'submitted', 'review', 'read', 'pdf', 'pdfs', 'bibtex', 'bib', 'cite'],
       phrases: ['research papers', 'first author', 'first authored', 'read his papers', 'technical report', 'tech report', 'download his papers', 'his papers', 'where has he published', 'published at'],
       answer: `David's publications and technical reports:\n${bullets(publications.map((paper) => `${paper.data.title} — ${paper.data.venue} (${paper.date.getUTCFullYear()})`))}\n\nHe is first author on ${firstAuthored} of ${publications.length}. The published ones are in ~/publications:`,
       command: 'ls /home/publications',

@@ -34,6 +34,7 @@
       (Array.isArray(entry.phrases) &&
         entry.phrases.every((phrase) => typeof phrase === 'string'))) &&
     (entry.hint === undefined || typeof entry.hint === 'string') &&
+    (entry.catchAll === undefined || typeof entry.catchAll === 'boolean') &&
     (entry.command === undefined || validDataCommand(entry.command)) &&
     (entry.readMore === undefined ||
       (entry.readMore &&
@@ -145,7 +146,27 @@
       const score = (entry) =>
         [...terms].filter((term) => forms(term).some((form) => entry.words.includes(form))).length +
         Math.max(0, ...matchedPhrases(entry).map((phrase) => 10 + 2 * phrase.words.length));
-      const entry = entries.reduce((a, b) => (score(b) > score(a) ? b : a));
+      // Ties go to the more relevant answer, never to whichever is listed first,
+      // so the knowledge base can be assembled in any order: a catch-all loses,
+      // then the topic name closest to the question wins ("media" → "social
+      // media"), then the broader answer, then the topic name alphabetically.
+      const topicWords = (entry) => wordsIn(entry.topic ?? '');
+      const topicFit = (entry) =>
+        topicWords(entry).filter((word) => query.has(word)).length /
+        Math.max(1, topicWords(entry).length);
+      const rank = (entry) => [
+        score(entry),
+        entry.catchAll ? 0 : 1,
+        topicFit(entry),
+        entry.words.length,
+      ];
+      const better = (a, b) => {
+        const [ra, rb] = [rank(a), rank(b)];
+        const i = ra.findIndex((value, index) => value !== rb[index]);
+        if (i >= 0) return rb[i] > ra[i] ? b : a;
+        return (b.topic ?? '') < (a.topic ?? '') ? b : a;
+      };
+      const entry = entries.reduce(better);
       return {
         entry,
         score: score(entry),
