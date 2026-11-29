@@ -303,7 +303,11 @@ const EXPECTED = [
   // one word
   ['internship', 'hiring availability'],
   ['resume', 'resume'],
-  ['julia', 'cuNumeric.jl'],
+  ['julia', 'Julia language'],
+  ['what is julia', 'Julia language'],
+  ['why julia', 'Julia language'],
+  ['does he know julia', 'programming background'],
+  ['what is his julia work', 'cuNumeric.jl'],
   ['gpu', 'cuNumeric.jl'],
   ['email', 'email address'],
   ['linkedin', 'LinkedIn'],

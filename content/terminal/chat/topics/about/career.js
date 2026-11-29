@@ -11,7 +11,7 @@ export default ({ site, collections, cv, skills, publications, talks, coauthors,
     {
       topic: 'programming background',
       keywords: ['programming', 'language', 'languages', 'skills', 'technical skills', 'technology', 'technologies', 'tools', 'compiler', 'compilers', 'cgra', 'cgras', 'fpga', 'fpgas', ...skillWords, 'software', 'engineer', 'developer', 'coding', 'code', 'systems programming'],
-      phrases: ['technical strengths', 'software engineering', 'favorite language', 'cuda experience', 'programming experience'],
+      phrases: ['technical strengths', 'software engineering', 'favorite language', 'know julia', 'cuda experience', 'programming experience'],
       answer: `David's site lists these skills: ${skills.join(', ')}. Beyond GPUs, he has also worked with Processing-in-Memory (UPMEM PIM), CGRAs, and FPGAs.`,
       readMore: {
         prompt: 'Would you like to open his CV? (y/n)',

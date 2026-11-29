@@ -79,5 +79,13 @@ export default ({ collections, publications }) => {
         { label: 'Legion PIM GitHub', url: 'https://github.com/PrescienceLab/upmem-legion' },
       ],
     },
+    {
+      topic: 'Julia language',
+      keywords: ['julia'],
+      phrases: ['julia language', 'julia programming language', 'why julia'],
+      answer: "Julia is a high-level programming language built for fast numerical and scientific computing. Code is compiled just in time, and multiple dispatch picks a method by the types of all its arguments, so generic code written for one array type also runs on others. David builds on that in cuNumeric.jl, whose arrays let existing Julia libraries run across multiple GPUs.",
+      links: [{ label: 'Julia', url: 'https://julialang.org/' }],
+      readMore: { command: 'open /home/projects/cunumeric' },
+    },
   ];
 };
