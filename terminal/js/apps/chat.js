@@ -62,6 +62,24 @@
     'they', 'this', 'to', 'was', 'what', 'when', 'where', 'which', 'with', 'you', 'your',
   ]);
 
+  // Words too common in answer prose to say anything about its topic.
+  // prettier-ignore
+  const STOP_WORDS = new Set([...COMMON_WORDS,
+    'all', 'also', 'am', 'any', 'are', 'as', 'be', 'been', 'being', 'both', 'but', 'by', 'could',
+    'each', 'had', 'her', 'here', 'him', 'i', 'if', 'it', 'its', 'jl', 'just', 'like', 'many',
+    'may', 'more', 'most', 'much', 'my', 'no', 'not', 'now', 'or', 'other', 'our', 'out', 'over',
+    'own', 's', 'she', 'should', 'so', 'some', 'such', 'than', 'that', 'there', 'these', 'those',
+    'through', 'today', 'too', 'up', 'very', 'we', 'were', 'who', 'whom', 'why', 'will', 'would', 'yes',
+  ]);
+
+  // Answers are ranked by BM25 relevance over their fields, each word counting
+  // this many times: keywords dominate, answer prose adds a little.
+  const FIELD_WEIGHTS = { topic: 5, keywords: 20, phrases: 1, answer: 1 };
+  // How quickly repeats of a word stop adding relevance.
+  const SATURATION = 3;
+  // Below this, the question gets the fallback answer.
+  const MIN_SCORE = 4;
+
   // "tell me more" and the like continue the previous answer instead of
   // starting a new topic.
   const FOLLOW_UP =
@@ -70,6 +88,11 @@
   const wordsIn = (text) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   const normalizePhrase = (text) => wordsIn(text).join('');
   const normalizeReference = (word) => (['he', 'him'].includes(word) ? 'david' : word);
+  // A plural also matches its singular ("internships" → "internship").
+  const stem = (word) =>
+    word.length > 3 && word.endsWith('s') && !word.endsWith('ss') && !COMMON_WORDS.has(word)
+      ? word.slice(0, -1)
+      : word;
 
   // Edits needed to turn a into b; swapping two adjacent letters counts as one
   // edit, so typos like "emial" still correct to "email".
@@ -124,42 +147,35 @@
       return [whole.score ? whole.entry : { answer: data.fallback }];
     }
 
-    match(question, { entries, vocabulary }) {
-      const terms = new Set(
-        wordsIn(question)
-          .map(normalizeReference)
-          .map((word) => this.correct(word, vocabulary)),
-      );
-      // A plural also matches its singular ("internships" → "internship"), but
-      // each question word still counts once.
-      const forms = (word) =>
-        word.length > 3 && word.endsWith('s') && !COMMON_WORDS.has(word)
-          ? [word, word.slice(0, -1)]
-          : [word];
-      const query = new Set([...terms].flatMap(forms));
+    match(question, { entries, vocabulary, idf }) {
+      const words = wordsIn(question)
+        .map(normalizeReference)
+        .map((word) => this.correct(word, vocabulary));
+      const query = new Set(words.flatMap((word) => [word, stem(word)]));
+      const terms = new Set(words.filter((word) => !STOP_WORDS.has(word)).map(stem));
       const normalized = normalizePhrase(question);
       const matchedPhrases = (entry) =>
         entry.phrases.filter(
           (phrase) =>
             normalized.includes(phrase.compact) || phrase.words.every((word) => query.has(word)),
         );
-      const score = (entry) =>
-        [...terms].filter((term) => forms(term).some((form) => entry.words.includes(form))).length +
-        Math.max(0, ...matchedPhrases(entry).map((phrase) => 10 + 2 * phrase.words.length));
-      // Ties go to the more relevant answer, never to whichever is listed first,
-      // so the knowledge base can be assembled in any order: a catch-all loses,
-      // then the topic name closest to the question wins ("media" → "social
-      // media"), then the broader answer, then the topic name alphabetically.
-      const topicWords = (entry) => wordsIn(entry.topic ?? '');
-      const topicFit = (entry) =>
-        topicWords(entry).filter((word) => query.has(word)).length /
-        Math.max(1, topicWords(entry).length);
-      const rank = (entry) => [
-        score(entry),
-        entry.catchAll ? 0 : 1,
-        topicFit(entry),
-        entry.words.length,
-      ];
+      // BM25: each question word adds more the rarer it is across answers and
+      // the more prominently this answer uses it, with diminishing returns. A
+      // matched phrase is an exact intent and outranks loose word matches; the
+      // longer (more specific) the phrase, the more it counts.
+      const score = (entry) => {
+        let total = Math.max(0, ...matchedPhrases(entry).map((phrase) => 10 * phrase.words.length));
+        for (const term of terms) {
+          const tf = entry.terms.get(term);
+          if (tf) total += (idf.get(term) * tf * (SATURATION + 1)) / (tf + SATURATION);
+        }
+        return total;
+      };
+      const scores = new Map(entries.map((entry) => [entry, Math.round(score(entry) * 1e6)]));
+      // Ties go to a non-catch-all answer, then the topic name alphabetically,
+      // never to whichever answer is listed first, so topic files can be loaded
+      // in any order.
+      const rank = (entry) => [scores.get(entry), entry.catchAll ? 0 : 1];
       const better = (a, b) => {
         const [ra, rb] = [rank(a), rank(b)];
         const i = ra.findIndex((value, index) => value !== rb[index]);
@@ -169,7 +185,7 @@
       const entry = entries.reduce(better);
       return {
         entry,
-        score: score(entry),
+        score: scores.get(entry) >= MIN_SCORE * 1e6 ? 1 : 0,
         andPhrase: matchedPhrases(entry).some((phrase) => phrase.words.includes('and')),
       };
     }
@@ -191,24 +207,51 @@
               typeof fallback !== 'string'
             )
               throw new Error('invalid knowledge data');
-            const indexed = entries.map((entry) => ({
-              ...entry,
-              words: [
-                ...new Set(
-                  entry.keywords.flatMap(wordsIn).filter((word) => !COMMON_WORDS.has(word)),
+            const indexed = entries.map((entry) => {
+              const fields = {
+                topic: wordsIn(entry.topic ?? '').filter((word) => !COMMON_WORDS.has(word)),
+                keywords: entry.keywords.flatMap(wordsIn).filter((word) => !COMMON_WORDS.has(word)),
+                phrases: (entry.phrases ?? [])
+                  .flatMap(wordsIn)
+                  .filter((word) => !COMMON_WORDS.has(word)),
+                // Bare numbers in prose (years, counts) say nothing about the topic.
+                answer: wordsIn(entry.answer).filter(
+                  (word) => !STOP_WORDS.has(word) && !/^\d+$/.test(word),
                 ),
-              ],
-              phrases: (entry.phrases ?? []).map((phrase) => ({
-                compact: normalizePhrase(phrase),
-                words: wordsIn(phrase).map(normalizeReference),
-              })),
-            }));
+              };
+              // Weighted count of each word across the fields.
+              const terms = new Map();
+              for (const [field, words] of Object.entries(fields))
+                for (const word of words)
+                  terms.set(stem(word), (terms.get(stem(word)) ?? 0) + FIELD_WEIGHTS[field]);
+              return {
+                ...entry,
+                phrases: (entry.phrases ?? []).map((phrase) => ({
+                  compact: normalizePhrase(phrase),
+                  words: wordsIn(phrase).map(normalizeReference),
+                })),
+                terms,
+                fieldWords: Object.values(fields).flat(),
+              };
+            });
+            const documentFrequency = new Map();
+            for (const entry of indexed)
+              for (const term of entry.terms.keys())
+                documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
+            const count = indexed.length;
             return {
               entries: indexed,
               fallback,
+              idf: new Map(
+                [...documentFrequency].map(([term, frequency]) => [
+                  term,
+                  Math.log(1 + (count - frequency + 0.5) / (frequency + 0.5)),
+                ]),
+              ),
+              // Typos are corrected toward any word an answer uses.
               vocabulary: new Set(
                 indexed.flatMap((entry) => [
-                  ...entry.words,
+                  ...entry.fieldWords,
                   ...entry.phrases.flatMap((phrase) => phrase.words),
                 ]),
               ),
@@ -227,7 +270,10 @@
         (best, candidate) => {
           if (candidate.length < 4) return best;
           const distance = editDistance(word, candidate);
-          return distance < best.distance ? { word: candidate, distance } : best;
+          // Equally close candidates resolve alphabetically, not by load order.
+          const closer =
+            distance < best.distance || (distance === best.distance && candidate < best.word);
+          return closer ? { word: candidate, distance } : best;
         },
         { word, distance: 3 },
       );

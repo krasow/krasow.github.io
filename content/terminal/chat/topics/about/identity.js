@@ -23,7 +23,7 @@ export default ({ site, collections, cv }) => {
     {
       topic: 'current role and university',
       keywords: ['who', 'identity', 'bio', 'biography', 'introduce', 'phd candidate', 'northwestern', 'student', 'current', 'school', 'university', 'advisor', 'peter dinda', 'department'],
-      phrases: ['about david', 'tell me about david', 'quick bio', 'learn more about him', 'find more', 'current position'],
+      phrases: ['about david', 'who is david', 'tell me about david', 'quick bio', 'learn more about him', 'find more', 'current position'],
       answer: 'David is a Computer Science Ph.D. candidate at Northwestern University, advised by Peter Dinda.',
       hint: 'Try asking about his work in Julia, lossy compression, or PIM.',
       readMore: { command: 'cat /home/about.pg' },

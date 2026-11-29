@@ -49,7 +49,7 @@ export default ({ site, collections, publications, paperLink }) => {
     },
     {
       topic: 'research interests',
-      keywords: ['work', 'research', 'hpc', 'high performance computing', 'distributed', 'heterogeneous', 'accelerators', 'domain scientists', 'thesis', 'dissertation', 'passionate', 'passion', 'interested', 'interests', 'excited', 'specialize', 'specializes', 'specialty', 'specialization', 'expertise', 'expert', 'focus'],
+      keywords: ['work', 'research', 'hpc', 'high performance computing', 'distributed', 'heterogeneous', 'accelerators', 'domain scientists', 'thesis', 'dissertation', 'passionate', 'passion', 'impact', 'impactful', 'interested', 'interests', 'excited', 'specialize', 'specializes', 'specialty', 'specialization', 'expertise', 'expert', 'focus'],
       phrases: ['phd thesis', 'distributed systems', 'he passionate about', 'he excited about', 'what interests him', 'what does he do', 'what does he study', 'area of cs', 'scientific workloads', 'emerging accelerators', 'intended users', 'accelerator research'],
       answer: 'David studies distributed heterogeneous computing, especially ways to make emerging accelerators practical for scientific workloads and the domain scientists who run them. His current work explores raising the level of abstraction for programming them, from multi-GPU systems to Processing-in-Memory (PIM).',
     },

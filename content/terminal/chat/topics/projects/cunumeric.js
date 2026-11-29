@@ -32,7 +32,7 @@ export default ({ collections, publications }) => {
     {
       topic: 'cuNumeric.jl',
       keywords: ['cunumeric', 'julia', 'gpu', 'gpus', 'arrays', 'ndarray', 'legate', 'nvidia', 'ipdps', 'documentation', 'docs', 'adoption'],
-      phrases: ['what is cunumeric', 'cunumeric relate', 'julia work', 'julia project', 'julia array project', 'gpu work', 'used by', 'use his work', 'uses his work', 'nvidia use', 'industry collaboration', 'with nvidia', 'what does he do with nvidia', 'at nvidia'],
+      phrases: ['what is cunumeric', 'about cunumeric', 'cunumeric relate', 'julia work', 'julia project', 'julia array project', 'gpu work', 'used by', 'use his work', 'uses his work', 'nvidia use', 'industry collaboration', 'with nvidia', 'what does he do with nvidia', 'at nvidia'],
       answer: `cuNumeric.jl, developed with collaborators at Carnegie Mellon University, Los Alamos National Laboratory, and NVIDIA, is a Julia array library that lets existing code run on multiple GPUs without modification, even code written with no parallel or GPU execution in mind. Its NDArray type implements Julia's AbstractArray interface, so existing libraries such as Krylov.jl and OrdinaryDiffEq.jl run on it unchanged, while the Legate ecosystem uses Legion underneath to organize deferred computations, manage data, and schedule work across resources such as NVIDIA GPUs.\n\nThe project grew out of an industry collaboration with NVIDIA, which the ${nvidiaArticle.data.venue} podcast covered in ${nvidiaArticle.date.getUTCFullYear()}.\n\nPaper: "${cunumericPaper.data.title}" (${cunumericPaper.data.venue}).`,
       links: [
         { label: 'GitHub', url: 'https://github.com/JuliaLegate/cuNumeric.jl/' },
@@ -60,7 +60,7 @@ export default ({ collections, publications }) => {
     {
       topic: 'JuliaCon talk',
       keywords: ['juliacon'],
-      phrases: ['juliacon talk', 'juliacon 2025', 'talk at juliacon', 'julia conference'],
+      phrases: ['juliacon talk', 'juliacon 2025', 'talk at juliacon', 'at juliacon', 'julia conference'],
       answer: `At ${juliaconTalk.data.venue} (${monthYear(juliaconTalk.date)}), David presented "${juliaconTalk.data.title}", covering the technology behind cuNumeric.jl, an overview of its API, and scaling results for a stencil PDE solver, Monte Carlo integration, and SGEMM.`,
       links: [
         { label: 'Slides', url: juliaconTalk.data.links.Slides },

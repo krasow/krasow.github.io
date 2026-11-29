@@ -28,7 +28,7 @@ export default ({ site, collections, cv, skills, publications, talks, coauthors,
     {
       topic: 'hiring availability',
       keywords: ['hire', 'hiring', 'available', 'availability', 'recruit', 'recruiting', 'job', 'jobs', 'internship', 'intern', 'full time', 'full-time', 'role', 'roles', 'position', 'positions', 'opportunity', 'opportunities', 'start', 'recruiter', 'recruiters', 'startup', 'opening', 'openings'],
-      phrases: ['open to work', 'available to work', 'looking for work', 'looking for a job', 'when can he start', 'start date', 'what kind of roles', 'type of position', 'would he be interested', 'would you be interested', 'are you interested', 'interested in joining', 'interested in working', 'want to work', 'like to work', 'recruiter at', 'i am a recruiter', 'we are hiring'],
+      phrases: ['open to work', 'available to work', 'want to work', 'looking for work', 'looking for a job', 'when can he start', 'start date', 'what kind of roles', 'type of position', 'would he be interested', 'would you be interested', 'are you interested', 'interested in joining', 'interested in working', 'want to work', 'like to work', 'recruiter at', 'i am a recruiter', 'we are hiring'],
       answer: `David is looking for an internship for 2027. He expects to graduate in ${site.expectedGraduation} and plans to begin looking for full-time positions around that time.`,
       readMore: {
         prompt: 'Would you like to download his contact card? (y/n)',
