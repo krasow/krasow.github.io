@@ -38,7 +38,10 @@
     (entry.readMore === undefined ||
       (entry.readMore &&
         typeof entry.readMore === 'object' &&
-        validDataCommand(entry.readMore.command) &&
+        // a terminal command to run, or a link to open, but not both
+        (entry.readMore.url === undefined
+          ? validDataCommand(entry.readMore.command)
+          : entry.readMore.command === undefined && validLink(entry.readMore.url)) &&
         (entry.readMore.prompt === undefined || typeof entry.readMore.prompt === 'string'))) &&
     !(entry.command && entry.readMore) &&
     (entry.links === undefined ||
@@ -232,7 +235,7 @@
       const more = this.last?.readMore;
       if (more && FOLLOW_UP.test(question.trim())) {
         this.last = null;
-        return this.runTerminalCommand(more.command);
+        return this.readMore(more);
       }
 
       const thinking = document.createElement('p');
@@ -303,12 +306,18 @@
     // as new input, so a follow-up question doesn't have to answer it first.
     confirm(answer) {
       if (!this.confirmation) return false;
-      const command = this.confirmation.command;
+      const more = this.confirmation;
       this.confirmation = null;
       this.updatePrompt();
       if (!['y', 'yes', 'n', 'no'].includes(answer)) return false;
-      if (['y', 'yes'].includes(answer)) this.runTerminalCommand(command);
+      if (['y', 'yes'].includes(answer)) this.readMore(more);
       return true;
+    }
+
+    readMore(more) {
+      if (more.url === undefined) return this.runTerminalCommand(more.command);
+      if (!validLink(more.url)) throw new Error('invalid knowledge link');
+      return this.terminal.navigate(more.url);
     }
 
     handleBracket() {

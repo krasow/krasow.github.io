@@ -381,6 +381,14 @@ export function render({ site, collections }) {
       readMore: { command: 'open /home/projects/cunumeric' },
     },
     {
+      topic: 'Science in Parallel feature',
+      keywords: ['podcast', 'press', 'media', 'featured', 'coverage'],
+      phrases: ['science in parallel', 'industry collaboration story', 'fellows forge', 'in the news', 'been featured'],
+      answer: `The ${nvidiaArticle.data.venue} podcast featured David in the episode "${nvidiaArticle.data.title}" (${monthYear(nvidiaArticle.date)}). It tells how, in 2024, he and a fellow Ph.D. student walked up to NVIDIA's booth at the Supercomputing conference with an idea that became cuNumeric.jl, now in beta testing.`,
+      links: [{ label: `${nvidiaArticle.data.venue} podcast episode`, url: nvidiaArticle.data.url }],
+      readMore: { prompt: 'Would you like to open the episode? (y/n)', url: nvidiaArticle.data.url },
+    },
+    {
       topic: 'JuliaCon talk',
       keywords: ['juliacon'],
       phrases: ['juliacon talk', 'juliacon 2025', 'talk at juliacon', 'julia conference'],

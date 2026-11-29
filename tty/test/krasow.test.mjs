@@ -180,6 +180,16 @@ test('remote chat data cannot dispatch arbitrary or unconfirmed side effects', a
   chat.confirm('n');
   await chat.ask('tell me more');
   assert.deepEqual(commands.pop(), ['cat', '/home/about.pg']);
+
+  // A follow-up can open a link instead of running a command.
+  const opened = [];
+  host.navigate = (url) => opened.push(url);
+  chat.model.askAll = async () => [{ answer: 'podcast', readMore: { url: 'https://example.org/ep' } }];
+  await chat.ask('podcast');
+  chat.confirm('y');
+  await chat.ask('podcast');
+  await chat.ask('tell me more');
+  assert.deepEqual(opened, ['https://example.org/ep', 'https://example.org/ep']);
   chat.model.askAll = async () => [{ answer: 'page', command: 'open /home/about.pg' }];
 
   // Anything but y/n drops the question and is handled as a new one.
