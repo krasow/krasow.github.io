@@ -3,7 +3,7 @@
 // against the built knowledge base (_site/terminal/data/chat.json), so run
 // `npm test`, which builds first.
 //
-// When you add or reword chat answers in content/terminal/chat.11ty.js, add the
+// When you add or reword chat answers in content/terminal/chat/topics/, add the
 // questions you expect them to catch here.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
